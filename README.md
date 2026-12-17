@@ -57,7 +57,7 @@ GPU-воркер `faster-whisper`, український промпт, вибі
 Для GPU — NVIDIA з драйвером; якщо CUDA-пакети не підійдуть, воркер працюватиме на CPU (повільніше).
 
 ```powershell
-git clone <URL-вашого-репозиторію> dsh-voice-uk
+git clone https://github.com/Od11n/dsh-voice-uk.git dsh-voice-uk
 cd dsh-voice-uk
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 ```
@@ -82,7 +82,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 ## Швидкий старт (Linux/macOS)
 
 ```bash
-git clone <URL-вашого-репозиторію> dsh-voice-uk && cd dsh-voice-uk
+git clone https://github.com/Od11n/dsh-voice-uk.git dsh-voice-uk && cd dsh-voice-uk
 bash scripts/setup-unix.sh       # логіка відповідає Windows-кроком, але сам скрипт не тестований
 .venv/bin/python packages/dsh-client-voice-input/worker/stt_server.py
 ```

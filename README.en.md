@@ -51,7 +51,7 @@ practice. Report your own hardware and fixtures when sharing new numbers.
 ## 60-second quick start (Windows)
 
 ```powershell
-git clone <REPO_URL> dsh-voice-uk
+git clone https://github.com/Od11n/dsh-voice-uk.git dsh-voice-uk
 cd dsh-voice-uk
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 .\.venv\Scripts\python.exe .\packages\dsh-client-voice-input\worker\stt_server.py
