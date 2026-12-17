@@ -24,11 +24,12 @@ real noisy/accented benchmark.
 python lab/bench.py \
   --model packages/dsh-client-voice-input/worker/models/large-v3-turbo \
   --name my-gpu-run --device cuda --compute-type int8_float32 --threads 2 \
-  --variants baseline,prompt,prompt2,hotwords,beam10
+  --variants baseline,prompt2,production,hotwords,beam10
 ```
 
 `bench.py` registers pip-installed NVIDIA DLL directories on Windows before importing CTranslate2.
-Variants are defined in that file. Results are written to `lab/results/<name>.json`.
+Variants are defined in that file; `production` mirrors the worker's decoder options
+(`condition_on_previous_text=True` + prompt v2). Results are written to `lab/results/<name>.json`.
 The committed results under `lab/results/` were produced on the reference machine described in
 [`../docs/KNOWLEDGE.md`](../docs/KNOWLEDGE.md).
 

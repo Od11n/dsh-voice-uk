@@ -17,7 +17,9 @@ compare models, or diagnose an empty/garbled transcription. Read this first; rea
 - `x-language: auto` must become `language=None`. Missing/empty header uses worker default `uk`.
 - Recorded benchmark (6 synthetic uk-UA Edge TTS clips, 41.4 s, GPU): baseline WER 9.1%/CER 9.7% →
   prompt v2 **WER 6.8%/CER 7.1%**. Tiny hand-written benchmark, not a universal WER claim.
-  Real mic smoke test: 23.16 s Ukrainian utterance → 213 chars in 2.19 s on CUDA, RMS −24.8 dBFS.
+  Real mic telemetry: worker logged a 23.16 s physical-mic request returning 213 chars in 2.19 s on
+  CUDA, RMS −24.8 dBFS. This is aggregate diagnostics only; the final sent message was 307 chars,
+  so manual editing/additional draft cannot be excluded and exact end-to-end text is not proven.
 - Most common real-world failure: browser records from a silent **Line-In / virtual input**. Auto-pick
   a real microphone (exclude `line-in|spdif|stereo mix|what u hear|steam streaming|virtual|loopback`),
   prefer webcam/USB/headset, expose manual picker. Check `window.__dshVoice.microphone` and worker
@@ -30,16 +32,23 @@ compare models, or diagnose an empty/garbled transcription. Read this first; rea
 ## Reproduce
 
 ```powershell
-# Windows, from repo root; internet needed; writes only inside repo
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+# Windows, from repo root; internet needed; writes only inside repo.
+# -WithDevTools installs edge-tts + psutil needed by make_samples.py / bench.py.
+# The script is idempotent: repeat runs reuse a valid Python 3.12 .venv (recreate if broken).
+# Add -CpuOnly to skip CUDA wheels; -SkipModel only for install-script tests without weights.
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -WithDevTools
 .\.venv\Scripts\python.exe .\packages\dsh-client-voice-input\worker\stt_server.py   # terminal A
-.\.venv\Scripts\python.exe .\lab\make_samples.py; .\.venv\Scripts\python.exe .\lab\make_wavs.py  # needs -WithDevTools setup
+.\.venv\Scripts\python.exe .\lab\make_samples.py; .\.venv\Scripts\python.exe .\lab\make_wavs.py
 .\.venv\Scripts\python.exe .\lab\call_worker.py --language uk                      # terminal B
-.\.venv\Scripts\python.exe .\lab\bench.py --model packages\dsh-client-voice-input\worker\models\large-v3-turbo --name my-run --device cuda --compute-type int8 --variants baseline,prompt2
+.\.venv\Scripts\python.exe .\lab\bench.py --model packages\dsh-client-voice-input\worker\models\large-v3-turbo --name my-run --device cuda --compute-type int8 --variants baseline,prompt2,production
 ```
 
 If setup already ran in this checkout, `.venv` exists. `lab/audio`, `lab/wav`, `.venv`, `.tools`,
 model weights are gitignored.
+
+Runtime-only setup (no `-WithDevTools`) is enough for the worker and `lab/call_worker.py`, but
+`lab/make_samples.py` (edge-tts) and `lab/bench.py` (psutil) will fail with ModuleNotFoundError.
+Re-run setup with `-WithDevTools` later to add them without recreating the venv.
 
 ## Where things live
 

@@ -40,7 +40,7 @@ GPU-воркер `faster-whisper`, український промпт, вибі
 |---|---|
 | [`packages/dsh-client-voice-input`](packages/dsh-client-voice-input) | Готовий bundle-пакет плагіна для DSH (`dsh.bundle.patch` + `dsh.client`). |
 | [`packages/.../worker/stt_server.py`](packages/dsh-client-voice-input/worker/stt_server.py) | Локальний HTTP-воркер: WAV→numpy, GPU/CPU fallback, українські параметри, діагностика. |
-| [`scripts/setup-windows.ps1`](scripts/setup-windows.ps1) | Автоматизація перевірених кроків: uv + Python 3.12 + venv + пакети + модель (синтаксис скрипта перевірено; повний прогін у CI не виконувався). |
+| [`scripts/setup-windows.ps1`](scripts/setup-windows.ps1) | Перевірений на чистому клоні скрипт: uv + Python 3.12 + venv + пакети + модель. Повторний запуск перевикористовує сумісний `.venv`; пошкоджений/іншої версії — перестворює через `--clear`. |
 | [`scripts/setup-unix.sh`](scripts/setup-unix.sh) | Linux/macOS порт тих самих кроків (не виконувався на Windows-хості). |
 | [`scripts/download_model.py`](scripts/download_model.py) | Завантаження закріпленої ревізії моделі з Hugging Face та перевірка SHA-256. |
 | [`requirements.txt`](requirements.txt) | Точні версії runtime; [`requirements-cuda.txt`](requirements-cuda.txt) — NVIDIA CUDA 12 wheels. |
@@ -59,12 +59,15 @@ GPU-воркер `faster-whisper`, український промпт, вибі
 ```powershell
 git clone https://github.com/Od11n/dsh-voice-uk.git dsh-voice-uk
 cd dsh-voice-uk
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -WithDevTools
 ```
 
 Скрипт створює `.tools/` (uv, керований CPython 3.12, кеш), `.venv/`, ставить закріплені пакети,
 качає модель у `packages/dsh-client-voice-input/worker/models/large-v3-turbo` і перевіряє SHA-256.
-Нічого не пише в реєстр чи системний Python.
+Нічого не пише в реєстр чи системний Python. `-WithDevTools` додає `edge-tts` і `psutil`, потрібні
+для `lab/make_samples.py` та `lab/bench.py`. Для лише голосового вводу запускай без цього прапорця
+і пропускай команди генерації фікстур; згодом дев-залежності можна додати повторним запуском із
+`-WithDevTools` — наявний `.venv` буде перевикористано.
 
 Запуск воркера вручну:
 
@@ -77,7 +80,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 .\.venv\Scripts\python.exe .\lab\call_worker.py --language uk
 ```
 
-Для CPU-only setup: `setup-windows.ps1 -CpuOnly`. Для генерації TTS-фікстур: `-WithDevTools`.
+Прапорці: `-CpuOnly` (без CUDA-коліс), `-WithDevTools` (TTS-фікстури й бенчмарк), `-SkipModel`
+(не завантажувати/не перевіряти модель — для тестів інсталяції).
 
 ## Швидкий старт (Linux/macOS)
 
@@ -126,7 +130,7 @@ bash scripts/setup-unix.sh       # логіка відповідає Windows-к�
 | Було: `uk`, без промпту, `condition=False` | 9.1% | 9.7% | Вихідна логіка плагіна |
 | `uk` + короткий промпт v1 | 8.3% | 8.8% | Виправляє `Whisper` |
 | `auto` (детекція мови) | 9.1% | 9.7% | Трохи повільніше, гірше для коротких команд |
-| **`uk` + промпт v2 (production)** | **6.8%** | **7.1%** | `package.json` і `Whisper` розпізнаються точно |
+| **`uk` + промпт v2 (бенчмарк, `condition_on_previous_text=False`)** | **6.8%** | **7.1%** | `package.json` і `Whisper` розпізнаються точно |
 | + `hotwords` | 6.8% | 7.1% | Не краще за промпт v2 |
 | + `beam_size=10` | 6.8% | 7.1% | Без приросту точності, повільніше |
 
@@ -134,13 +138,21 @@ bash scripts/setup-unix.sh       # логіка відповідає Windows-к�
 [`lab/results/turbo-gpu-int8-tuning.json`](lab/results/turbo-gpu-int8-tuning.json).
 Це синтетичне чисте мовлення, а не реальний WER на шумних/акцентних записах; числа показують
 напрям і відносний ефект налаштувань на однакових фікстурах.
+Production-воркер відрізняється від рядка `prompt2` лише `condition_on_previous_text=True`
+(відповідний варіант `production` додано в `lab/bench.py`). Незалежний аудит прогнав ті самі 6 WAV
+через живий воркер і отримав ідентичні тексти; окремого повторного запису `production` у
+еталонних JSON немає.
 
 ### Реальний мікрофон
 
-Після виправлення вибору пристрою перевірено на реальному диктуванні (23.16 с):
-`peak ≈ −2.8 dBFS`, `RMS ≈ −24.8 dBFS`, VAD залишив 22.63 с, один сегмент, 213 символів,
-обробка **2.19 с** на `cuda/large-v3-turbo/int8_float32`, `errors: []`.
-Аудіо користувача не зберігається цим репозиторієм.
+Після виправлення вибору пристрою воркер зафіксував реальний запит із фізичного мікрофона
+(23.16 с): `peak ≈ −2.8 dBFS`, `RMS ≈ −24.8 dBFS`, VAD залишив 22.63 с, один сегмент,
+`text_length=213`, обробка **2.19 с** на `cuda/large-v3-turbo/int8_float32`, `error: null`.
+Це агрегована телеметрія воркера, а не зіставлення з конкретним надісланим повідомленням: у
+журналі сесії повідомлення мало 307 символів, тож можливе ручне дописування/редагування або
+наявність попередньої чернетки. Наскрізне перенесення саме цих 213 символів у композер окремо
+не доведено; фізичний мікрофон аудитор не перезаписував. Аудіо користувача цим репозиторієм
+не зберігається.
 
 ## Ліцензія та подяки
 

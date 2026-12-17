@@ -9,9 +9,10 @@ modest local hardware**, plus the agent-readable engineering notes and benchmark
 ## What is in the box
 
 - `packages/dsh-client-voice-input/` — complete DSH bundle (browser half, host half, local worker).
-- `scripts/setup-windows.ps1` — pinned setup scripted from the individually tested reference steps
-  (PowerShell syntax validated; not re-executed end-to-end in CI): uv → managed CPython 3.12 → `.venv`
-  → `faster-whisper`, CUDA 12 wheels → pinned `large-v3-turbo` download with SHA-256 verification.
+- `scripts/setup-windows.ps1` — pinned setup tested on a clean clone, including a repeat run on the
+  existing `.venv`: uv → managed CPython 3.12 → `.venv` → `faster-whisper`, CUDA 12 wheels → pinned
+  `large-v3-turbo` download with SHA-256 verification. Re-running reuses a valid Python 3.12 `.venv`;
+  an incomplete or wrong-version `.venv` is recreated with `--clear`.
 - `scripts/setup-unix.sh` — Linux/macOS port of the same steps (reviewed, not executed on the
   reference Windows host).
 - `lab/` — synthetic Ukrainian TTS fixtures generator, benchmark harness, loopback test clients and
@@ -36,13 +37,21 @@ modest local hardware**, plus the agent-readable engineering notes and benchmark
 | original behaviour: `uk`, no prompt, no cross-segment context | 9.1% | 9.7% | baseline |
 | `uk` + short prompt v1 | 8.3% | 8.8% | fixed Latin `Whisper` |
 | `auto` detection, no prompt | 9.1% | 9.7% | slower, slightly worse for short commands |
-| **`uk` + prompt v2 (shipped)** | **6.8%** | **7.1%** | fixed `package.json` and `Whisper` |
+| **`uk` + prompt v2 (benchmark, `condition_on_previous_text=False`)** | **6.8%** | **7.1%** | fixed `package.json` and `Whisper` |
 | + `hotwords` | 6.8% | 7.1% | no gain over prompt |
 | + `beam_size=10` | 6.8% | 7.1% | no gain, slower |
 
+The shipped worker differs from the benchmark's `prompt2` only by `condition_on_previous_text=True`
+(a `production` variant is defined in `lab/bench.py`). An independent audit replayed the six WAVs
+through the live worker and obtained the same texts. The reference JSON files were not separately
+rerun for that variant.
+
 GPU inference after warm-up: roughly 1.2–1.8 s for 3.6–12.5 s synthetic speech. A real Ukrainian
-mic dictation of 23.16 s (`peak −2.8 dBFS`, `RMS −24.8 dBFS`) produced 213 characters in **2.19 s**
-on `cuda/large-v3-turbo/int8_float32`.
+microphone request logged by the worker was 23.16 s (`peak −2.8 dBFS`, `RMS −24.8 dBFS`), returned
+213 characters in **2.19 s** on `cuda/large-v3-turbo/int8_float32`. This is worker telemetry only:
+it was not matched against the final conversation message (307 characters), so manual editing or an
+additional draft before/after dictation cannot be excluded; it is not an independent proof of the
+exact browser-to-composer text. The physical microphone path was not re-recorded by the auditor.
 
 These numbers are a **relative, synthetic, clean-speech sanity benchmark**, not a claim of SOTA
 real-world Ukrainian WER. Hidden accents, noise, domain jargon and microphone quality dominate in
@@ -53,7 +62,7 @@ practice. Report your own hardware and fixtures when sharing new numbers.
 ```powershell
 git clone https://github.com/Od11n/dsh-voice-uk.git dsh-voice-uk
 cd dsh-voice-uk
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1 -WithDevTools
 .\.venv\Scripts\python.exe .\packages\dsh-client-voice-input\worker\stt_server.py
 # second terminal:
 .\.venv\Scripts\python.exe .\lab\call_worker.py --health
@@ -62,8 +71,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
 .\.venv\Scripts\python.exe .\lab\call_worker.py --language uk
 ```
 
-No microphone is needed for the synthetic benchmark. The model (~1.55 GB) is not in git; the setup
-script downloads the pinned Hugging Face revision into `packages/dsh-client-voice-input/worker/models`.
+`-WithDevTools` adds `edge-tts` and `psutil`, which are required by `lab/make_samples.py` and
+`lab/bench.py`. For runtime only omit that flag and skip the fixture/benchmark commands; you can add
+the dev extras later by re-running the same script with `-WithDevTools` — the existing `.venv` is
+reused. No microphone is needed for the synthetic benchmark. The model (~1.55 GB) is not in git; the
+setup script downloads the pinned Hugging Face revision into
+`packages/dsh-client-voice-input/worker/models`.
 
 ## Install into DSH
 

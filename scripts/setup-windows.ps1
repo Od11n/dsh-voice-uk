@@ -6,18 +6,21 @@
   Installs a workspace-local uv, managed CPython 3.12, an isolated .venv,
   faster-whisper + CUDA 12 wheels (unless -CpuOnly), and the pinned model.
   Nothing is written to the registry or system Python. Requires internet access.
+  Safe to re-run: an existing Python 3.12 .venv is reused; a broken/old one is recreated.
 
-  Tested on Windows 11 x64 with PowerShell 5.1 / Node 26 environment.
+  Tested on Windows 11 x64 with PowerShell 5.1 / Node 26 environment, including repeat runs.
   After setup run: .\.venv\Scripts\python.exe packages\dsh-client-voice-input\worker\stt_server.py --help
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
+    [string]$RepoRoot = '',
     [string]$ToolsDir = '',
     [switch]$CpuOnly,
-    [switch]$WithDevTools
+    [switch]$WithDevTools,
+    [switch]$SkipModel
 )
 $ErrorActionPreference = 'Stop'
+if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path }
 if (-not $ToolsDir) { $ToolsDir = Join-Path $RepoRoot '.tools' }
 New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
 
@@ -45,10 +48,24 @@ Write-Host '[2/6] Installing managed Python 3.12...'
 if ($LASTEXITCODE -ne 0) { throw "uv python install failed ($LASTEXITCODE)" }
 
 $venv = Join-Path $RepoRoot '.venv'
-Write-Host '[3/6] Creating .venv...'
-& $uv venv --python 3.12 --python-preference only-managed $venv
-if ($LASTEXITCODE -ne 0) { throw "uv venv failed ($LASTEXITCODE)" }
 $vpy = Join-Path $venv 'Scripts\python.exe'
+$reuseVenv = $false
+if (Test-Path -LiteralPath $vpy) {
+    & $vpy -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 12) else 1)" 2>$null
+    $reuseVenv = ($LASTEXITCODE -eq 0)
+}
+if ($reuseVenv) {
+    Write-Host '[3/6] Reusing existing .venv (Python 3.12)...'
+} else {
+    if (Test-Path -LiteralPath $venv) {
+        Write-Host '[3/6] Existing .venv is incomplete or not Python 3.12; recreating...'
+        & $uv venv --clear --python 3.12 --python-preference only-managed $venv
+    } else {
+        Write-Host '[3/6] Creating .venv...'
+        & $uv venv --python 3.12 --python-preference only-managed $venv
+    }
+    if ($LASTEXITCODE -ne 0) { throw "uv venv failed ($LASTEXITCODE)" }
+}
 
 Write-Host '[4/6] Installing pinned packages...'
 & $uv pip install --python $vpy -r (Join-Path $RepoRoot 'requirements.txt')
@@ -62,9 +79,13 @@ if ($WithDevTools) {
     if ($LASTEXITCODE -ne 0) { throw "dev package install failed ($LASTEXITCODE)" }
 }
 
-Write-Host '[5/6] Downloading and verifying pinned large-v3-turbo...'
-& $vpy (Join-Path $RepoRoot 'scripts\download_model.py')
-if ($LASTEXITCODE -ne 0) { throw "model download/verification failed ($LASTEXITCODE)" }
+if ($SkipModel) {
+    Write-Host '[5/6] Skipping model download (-SkipModel).'
+} else {
+    Write-Host '[5/6] Downloading and verifying pinned large-v3-turbo...'
+    & $vpy (Join-Path $RepoRoot 'scripts\download_model.py')
+    if ($LASTEXITCODE -ne 0) { throw "model download/verification failed ($LASTEXITCODE)" }
+}
 
 Write-Host '[6/6] Done.'
 $worker = Join-Path $RepoRoot 'packages\dsh-client-voice-input\worker\stt_server.py'

@@ -55,8 +55,9 @@ result; "works on my machine" without compute type and memory is not reproducibl
   `int8_float32` first for CUDA when available; our accuracy benchmark was run with explicit `int8`.
   Both loaded and produced the included measurements. `int8_float32` is the production default.
 - Model weights ~1.55 GB, loaded on GPU in ~19–27 s (first cold run slower; CPU contention matters).
-- After warm-up warm transcription of 3.6–12.5 s clips was ~1.2–1.75 s each; a real 23.16 s mic
-  dictation took 2.19 s. First request after fresh load can be ~8 s (kernel/warm-up).
+- After warm-up warm transcription of 3.6–12.5 s clips was ~1.2–1.75 s each; a physical-mic request
+  logged by the worker (23.16 s audio) took 2.19 s. First request after fresh load can be ~8 s
+  (kernel/warm-up). See §6 for what that telemetry does and does not prove.
 - Quality: strong Ukrainian for its size; remaining mistakes in our fixtures were mostly morphology
   (`допоможи→допоможе`) and `ґ→г`; numbers were normalized to digits. See §7.
 
@@ -131,6 +132,18 @@ minutes. After moving downloaded model into `worker/models/large-v3-turbo`, cach
 Do not keep unused candidate models or full large-v3 on a tight disk. The runtime venv with NVIDIA
 wheels is ~2.2 GB, Python runtime ~125 MB, model ~1.55 GB.
 
+### 4.7 Setup script repeatability and optional dev extras
+
+`scripts/setup-windows.ps1` creates `.tools/` and `.venv/`. A first clean-clone run was audited
+successfully. An earlier version failed on a repeat run because `uv venv` refuses an existing
+destination. Current script probes `.venv\Scripts\python.exe` and reuses it when it reports Python
+3.12; a broken/wrong-version directory is recreated with `uv venv --clear`. `uv pip install` is then
+idempotent. `-WithDevTools` adds `edge-tts` + `psutil` needed by `lab/make_samples.py` and
+`lab/bench.py`; runtime-only setup (no flag) intentionally omits them. Re-run with `-WithDevTools`
+later to add them without recreating the venv. `-SkipModel` skips the weight download/verification for
+install-script tests; `-CpuOnly` skips NVIDIA wheels. Quick starts that run the lab MUST show
+`-WithDevTools`.
+
 ---
 
 ## 5. Decoder tuning for Ukrainian
@@ -181,7 +194,8 @@ is penalized despite being semantically correct (`двадцяте→20`, `ші�
 | prompt v1 (short general Ukrainian) | `int8` | 0.083 | 0.088 | 0.21 |
 | prompt v1 + condition True | `int8` | 0.083 | 0.088 | 0.20 |
 | auto detection, no prompt | `int8` | 0.091 | 0.097 | 0.33 |
-| **prompt v2 (production text)** | `int8` | **0.068** | **0.071** | 0.37 incl warm-up; later ~0.20 |
+| **prompt v2 (`condition=False`, benchmark)** | `int8` | **0.068** | **0.071** | 0.37 incl warm-up; later ~0.20 |
+| production worker (`condition=True`, prompt v2) | `int8_float32` | not separately recorded | not separately recorded | independent audit on same six WAVs produced identical texts to prompt v2 |
 | prompt v1 + hotwords ("package.json, JSON, Whisper, ґудзик, Київ, Хрещатик") | `int8` | 0.068 | 0.071 | 0.21 |
 | prompt v2 + beam_size 10 + context | `int8` | 0.068 | 0.071 | 0.28 |
 
@@ -194,10 +208,15 @@ is penalized despite being semantically correct (`двадцяте→20`, `ші�
 - sample5: exact.
 - sample6: baseline wrote `Уіспер`; prompt variants correctly wrote `Whisper` and full sentence exact.
 
-Conclusions: prompt v2 improved mean WER 9.1→6.8% (−25% relative) and CER 9.7→7.1% (−27% relative)
-on these fixtures. Hotwords and larger beam gave no additional gain. Auto detection was slightly worse
-and slower; force `uk` for Ukrainian defaults. For spelling of specific names, consider `hotwords` or
-prompt additions, but evaluate on real speech; do not overfit the TTS set. Beam_size 5 is sufficient.
+Conclusions: prompt v2 improved mean WER 9.07→6.79% (25.1% relative reduction) and CER 9.68→7.13%
+(26.3% relative reduction from unrounded JSON; ≈26.8% if using rounded 9.7→7.1) on these fixtures.
+The benchmark `prompt2` ran with `condition_on_previous_text=False`; production sets it `True`.
+`lab/bench.py` now defines a `production` variant with the exact worker settings. Reference JSON was
+not separately rerun for that variant, but an independent audit replayed the six WAVs through the live
+worker and obtained the same texts. Hotwords and larger beam gave no additional gain. Auto detection
+was slightly worse and slower; force `uk` for Ukrainian defaults. For spelling of specific names,
+consider `hotwords` or prompt additions, but evaluate on real speech; do not overfit the TTS set.
+Beam_size 5 is sufficient.
 
 ### 5.4 VAD, silence and empty results
 
@@ -244,9 +263,15 @@ Algorithm shipped in `lib/client.js`:
 6. Persist manual choice; show active mic label in settings after recording. `window.__dshVoice.microphone`
    set to actual track label on start for diagnostics.
 
-After this fix a real 23.16 s Ukrainian dictation from the user succeeded:
+After this fix the worker diagnostics recorded a physical-microphone request of 23.16 s:
 `peak_db=-2.8, rms_db=-24.8, duration_after_vad=22.63, segments=1, text_length=213, elapsed_s=2.19,
 vad_used=true, error=null`, device `cuda`, model `large-v3-turbo`, compute `int8_float32`.
+
+Evidence limit: this is aggregate worker telemetry, not a stored transcript or matched audio sample
+(the worker deliberately keeps neither). The subsequently sent conversation message contained 307
+characters, not 213, so manual typing/editing or an existing draft cannot be excluded. The
+microphone→worker→recognised-text path is supported; exact insertion of those 213 characters into the
+composer and their identity with the final message were not independently proven end-to-end.
 
 ---
 
@@ -314,5 +339,6 @@ Suggested next work (not done here):
   mode sends audio to Groq, and only with user's own key.
 - Worker never logs audio/transcript contents. Health diagnostics are aggregate numbers.
 - Repository contains no user recordings, screenshots, credentials, hostnames, usernames or tokens.
-  TTS fixtures regenerated locally are gitignored. The real microphone test is reported as metrics only.
+  TTS fixtures regenerated locally are gitignored. The physical-microphone request is reported as
+  metrics only and is not claimed to equal the later edited/sent message.
 - Worker binds loopback only, but is unauthenticated by design like original; do not expose port.

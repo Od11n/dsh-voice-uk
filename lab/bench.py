@@ -105,6 +105,9 @@ VARIANTS = {
                  condition_on_previous_text=False),
     "prompt2": dict(language="uk", beam_size=5, vad_filter=True,
                     condition_on_previous_text=False, initial_prompt=UK_PROMPT_V2),
+    # Exact decoder settings used by worker/stt_server.py for Ukrainian dictation.
+    "production": dict(language="uk", beam_size=5, vad_filter=True,
+                       condition_on_previous_text=True, initial_prompt=UK_PROMPT_V2),
     "hotwords": dict(language="uk", beam_size=5, vad_filter=True,
                      condition_on_previous_text=False, initial_prompt=UK_PROMPT,
                      hotwords="package.json, JSON, Whisper, ґудзик, Київ, Хрещатик"),

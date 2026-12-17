@@ -14,7 +14,7 @@ Core knowledge:
   architecture, limitations, next experiments.
 
 Code to run:
-- [scripts/setup-windows.ps1](scripts/setup-windows.ps1) — tested Windows bootstrap.
+- [scripts/setup-windows.ps1](scripts/setup-windows.ps1) — Windows bootstrap, first and repeat runs verified; use `-WithDevTools` for lab fixtures/bench.
 - [scripts/download_model.py](scripts/download_model.py) — pinned model revision + SHA-256.
 - [packages/dsh-client-voice-input/worker/stt_server.py](packages/dsh-client-voice-input/worker/stt_server.py) — local worker.
 - [packages/dsh-client-voice-input](packages/dsh-client-voice-input) — DSH bundle (client + host + worker).
