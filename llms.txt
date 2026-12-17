@@ -1,0 +1,27 @@
+# dsh-voice-uk — agent index
+
+> Local Ukrainian speech-to-text for DSH Web: faster-whisper large-v3-turbo on CUDA, Ukrainian prompt,
+> microphone auto-selection, reproducible setup and synthetic benchmark. Public knowledge repo.
+
+Start here (choose your language):
+- [AGENTS.md](AGENTS.md) — shortest machine-oriented operating instructions and invariants.
+- [README.en.md](README.en.md) — English overview, measured results, quick start.
+- [README.md](README.md) — українською: огляд, встановлення, результати.
+
+Core knowledge:
+- [docs/KNOWLEDGE.md](docs/KNOWLEDGE.md) — full evidence-marked engineering notes: model choice,
+  decoder prompt, dependency pins, CUDA/Pascal, PyAV bug, microphone signal measurements,
+  architecture, limitations, next experiments.
+
+Code to run:
+- [scripts/setup-windows.ps1](scripts/setup-windows.ps1) — tested Windows bootstrap.
+- [scripts/download_model.py](scripts/download_model.py) — pinned model revision + SHA-256.
+- [packages/dsh-client-voice-input/worker/stt_server.py](packages/dsh-client-voice-input/worker/stt_server.py) — local worker.
+- [packages/dsh-client-voice-input](packages/dsh-client-voice-input) — DSH bundle (client + host + worker).
+- [lab/bench.py](lab/bench.py) — reproducible WER/CER/latency benchmark.
+- [lab/call_worker.py](lab/call_worker.py) — ping/transcribe loopback worker.
+
+Key facts: Ukrainian forced (uk), Ukrainian prompt with package.json/Whisper terms, beam 5, VAD +
+silent-input guard + no-VAD retry, GPU cuda int8_float32 with CPU fallback, pick real webcam/USB mic
+not Line-In. Synthetic benchmark WER 9.1%→6.8%, CER 9.7%→7.1%; real 23.16 s mic dictation 2.19 s
+on GTX 1060 3GB. Do not commit model weights or generated voice data.

@@ -1,0 +1,28 @@
+# Local runtimes and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Models are downloaded from Hugging Face, never committed
+packages/dsh-client-voice-input/worker/models/
+models/
+.cache/
+.hfhome/
+
+# Generated test fixtures and local test output
+lab/audio/
+lab/wav/
+lab/results/*-probe.json
+lab/private/
+
+# Secrets and machine-local config
+.env
+.env.*
+*.key
+*.pem
+*.log
+.DS_Store
+Thumbs.db

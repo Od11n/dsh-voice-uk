@@ -1,0 +1,7 @@
+# Optional on Windows when CUDA/cuDNN are not installed system-wide.
+# These pip packages provide the DLLs CTranslate2 loads on NVIDIA GPUs.
+# Tested with an NVIDIA GeForce GTX 1060 3GB (compute capability 6.1), driver 576.88.
+# Install: python -m pip install -r requirements-cuda.txt
+nvidia-cuda-runtime-cu12==12.9.79
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.29.0.40

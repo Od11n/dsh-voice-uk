@@ -1,0 +1,4 @@
+# Bundle layer for dsh-client plugins (rebuilt from the downloaded archive).
+- insert:
+    - id: voice-input
+      name: 'dsh-client-voice-input'

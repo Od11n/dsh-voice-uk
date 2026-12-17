@@ -1,0 +1,4 @@
+# Only needed to regenerate the synthetic Ukrainian benchmark fixture set
+-r requirements.txt
+edge-tts==7.4.2
+psutil==7.2.2

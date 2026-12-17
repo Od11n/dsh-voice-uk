@@ -1,0 +1,270 @@
+{
+  "name": "turbo-gpu-int8-tuning",
+  "model": "large-v3-turbo",
+  "device": "cuda",
+  "compute_type": "int8",
+  "threads": 2,
+  "samples": {
+    "sample1": {
+      "duration_s": 6.29,
+      "reference": "Привіт, допоможи мені, будь ласка, розібратися з налаштуваннями голосового вводу.",
+      "runs": {
+        "prompt2": {
+          "text": "Привіт, допоможе мені, будь ласка, розібратися з налаштуваннями голосового вводу.",
+          "elapsed_s": 7.38,
+          "rtf": 1.17,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.122,
+          "segments": 1,
+          "wer": 0.1,
+          "cer": 0.0147
+        },
+        "hotwords": {
+          "text": "Привіт, допоможе мені, будь ласка, розібратися з налаштуваннями голосового вводу.",
+          "elapsed_s": 1.33,
+          "rtf": 0.21,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.13,
+          "segments": 1,
+          "wer": 0.1,
+          "cer": 0.0147
+        },
+        "beam10": {
+          "text": "Привіт, допоможе мені, будь ласка, розібратися з налаштуваннями голосового вводу.",
+          "elapsed_s": 1.79,
+          "rtf": 0.28,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.122,
+          "segments": 1,
+          "wer": 0.1,
+          "cer": 0.0147
+        }
+      }
+    },
+    "sample2": {
+      "duration_s": 7.08,
+      "reference": "Відкрий файл package.json, перевір функцію розпізнавання мовлення і запусти тести.",
+      "runs": {
+        "prompt2": {
+          "text": "Відкрий файл package.json, перевір функцію розпізнавання мовлення і запусти тести.",
+          "elapsed_s": 1.28,
+          "rtf": 0.18,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.158,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "hotwords": {
+          "text": "Відкрий файл package.json, перевір функцію розпізнавання мовлення і запусти тести.",
+          "elapsed_s": 1.3,
+          "rtf": 0.18,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.213,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "beam10": {
+          "text": "Відкрий файл package.json, перевір функцію розпізнавання мовлення і запусти тести.",
+          "elapsed_s": 1.77,
+          "rtf": 0.25,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.158,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        }
+      }
+    },
+    "sample3": {
+      "duration_s": 6.14,
+      "reference": "Зустріч призначено на двадцяте грудня о пів на четверту, або о шістнадцятій тридцять.",
+      "runs": {
+        "prompt2": {
+          "text": "Зустріч призначено на 20 грудня о пів на четверту, або о 16.30.",
+          "elapsed_s": 1.18,
+          "rtf": 0.19,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.201,
+          "segments": 1,
+          "wer": 0.2308,
+          "cer": 0.3944
+        },
+        "hotwords": {
+          "text": "Зустріч призначено на 20 грудня о пів на четверту, або о 16.30.",
+          "elapsed_s": 1.2,
+          "rtf": 0.2,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.199,
+          "segments": 1,
+          "wer": 0.2308,
+          "cer": 0.3944
+        },
+        "beam10": {
+          "text": "Зустріч призначено на 20 грудня о пів на четверту, або о 16.30.",
+          "elapsed_s": 1.59,
+          "rtf": 0.26,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.201,
+          "segments": 1,
+          "wer": 0.2308,
+          "cer": 0.3944
+        }
+      }
+    },
+    "sample4": {
+      "duration_s": 5.88,
+      "reference": "У Києві на Хрещатику їжак з'їв ґудзик, ще є час, щоб усе перевірити.",
+      "runs": {
+        "prompt2": {
+          "text": "У Києві на Хрещатику їжак з'їв гудзик, ще є час, щоб усе перевірити.",
+          "elapsed_s": 1.33,
+          "rtf": 0.23,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.135,
+          "segments": 1,
+          "wer": 0.0769,
+          "cer": 0.0189
+        },
+        "hotwords": {
+          "text": "У Києві на Хрещатику їжак з'їв гудзик, ще є час, щоб усе перевірити.",
+          "elapsed_s": 1.36,
+          "rtf": 0.23,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.14,
+          "segments": 1,
+          "wer": 0.0769,
+          "cer": 0.0189
+        },
+        "beam10": {
+          "text": "У Києві на Хрещатику їжак з'їв гудзик, ще є час, щоб усе перевірити.",
+          "elapsed_s": 1.82,
+          "rtf": 0.31,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.135,
+          "segments": 1,
+          "wer": 0.0769,
+          "cer": 0.0189
+        }
+      }
+    },
+    "sample5": {
+      "duration_s": 3.58,
+      "reference": "Створи новий файл і додай туди заголовок.",
+      "runs": {
+        "prompt2": {
+          "text": "Створи новий файл і додай туди заголовок.",
+          "elapsed_s": 1.12,
+          "rtf": 0.31,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.164,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "hotwords": {
+          "text": "Створи новий файл і додай туди заголовок.",
+          "elapsed_s": 1.13,
+          "rtf": 0.32,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.17,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "beam10": {
+          "text": "Створи новий файл і додай туди заголовок.",
+          "elapsed_s": 1.45,
+          "rtf": 0.41,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.164,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        }
+      }
+    },
+    "sample6": {
+      "duration_s": 12.46,
+      "reference": "Плагін голосового вводу має розпізнавати українську мову, ставити коми, крапки та знаки питання. Перевір, будь ласка, чи працює локальний Whisper без інтернету.",
+      "runs": {
+        "prompt2": {
+          "text": "Плагін голосового вводу має розпізнавати українську мову, ставити коми, крапки та знаки питання. Перевір, будь ласка, чи працює локальний Whisper без інтернету.",
+          "elapsed_s": 1.7,
+          "rtf": 0.14,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.068,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "hotwords": {
+          "text": "Плагін голосового вводу має розпізнавати українську мову, ставити коми, крапки та знаки питання. Перевір, будь ласка, чи працює локальний Whisper без інтернету.",
+          "elapsed_s": 1.75,
+          "rtf": 0.14,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.071,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        },
+        "beam10": {
+          "text": "Плагін голосового вводу має розпізнавати українську мову, ставити коми, крапки та знаки питання. Перевір, будь ласка, чи працює локальний Whisper без інтернету.",
+          "elapsed_s": 2.48,
+          "rtf": 0.2,
+          "language": "uk",
+          "language_probability": 1,
+          "avg_logprob": -0.068,
+          "segments": 1,
+          "wer": 0,
+          "cer": 0
+        }
+      }
+    }
+  },
+  "load_s": 20.44,
+  "rss_after_load_mb": 165.7,
+  "rss_peak_mb": 395.3,
+  "summary": {
+    "prompt2": {
+      "mean_wer": 0.0679,
+      "mean_cer": 0.0713,
+      "total_audio_s": 41.4,
+      "total_elapsed_s": 14,
+      "mean_rtf": 0.37
+    },
+    "hotwords": {
+      "mean_wer": 0.0679,
+      "mean_cer": 0.0713,
+      "total_audio_s": 41.4,
+      "total_elapsed_s": 8.1,
+      "mean_rtf": 0.21
+    },
+    "beam10": {
+      "mean_wer": 0.0679,
+      "mean_cer": 0.0713,
+      "total_audio_s": 41.4,
+      "total_elapsed_s": 10.9,
+      "mean_rtf": 0.28
+    }
+  },
+  "note": "Synthetic Ukrainian Edge TTS fixtures; see docs/KNOWLEDGE.md. Reference hardware: GTX 1060 3GB, Xeon X5570, Windows."
+}
